@@ -3168,6 +3168,14 @@ cancelCorrectionButton.addEventListener(
 );
 
 
+function getFinalScore(input) {
+  // Text fields request the digit keypad; reject non-digit pasted input too.
+  if (!/^[0-9]+$/.test(input.value)) return null;
+  const value = Number(input.value);
+  return Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+
 function getNonNegativeInteger(input) {
   const value = Number(input.value);
 
@@ -3226,8 +3234,8 @@ function saveEditedGame() {
   const date = editDate.value;
 
   const values = {
-    teamScore: getNonNegativeInteger(editTeamScore),
-    opponentScore: getNonNegativeInteger(editOpponentScore),
+    teamScore: getFinalScore(editTeamScore),
+    opponentScore: getFinalScore(editOpponentScore),
     twoMade: getNonNegativeInteger(editTwoMade),
     twoAttempted: getNonNegativeInteger(editTwoAttempted),
     threeMade: getNonNegativeInteger(editThreeMade),
@@ -3435,26 +3443,10 @@ confirmEndGameButton.addEventListener(
 
   () => {
 
-    const teamScore =
-      Number(
-        teamScoreInput.value
-      );
+    const teamScore = getFinalScore(teamScoreInput);
+    const opponentScore = getFinalScore(opponentScoreInput);
 
-
-    const opponentScore =
-      Number(
-        opponentScoreInput.value
-      );
-
-
-    if (
-      teamScoreInput.value === "" ||
-      opponentScoreInput.value === "" ||
-      !Number.isInteger(teamScore) ||
-      !Number.isInteger(opponentScore) ||
-      teamScore < 0 ||
-      opponentScore < 0
-    ) {
+    if (teamScore === null || opponentScore === null) {
       scoreMessage.textContent =
         "Enter both final scores before saving.";
 

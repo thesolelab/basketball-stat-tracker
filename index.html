@@ -1819,10 +1819,8 @@
           <label>
             <span>KHS</span>
             <input
-              type="number"
-              inputmode="numeric"
-              min="0"
-              max="300"
+              type="text"
+              inputmode="numeric" pattern="[0-9]*" autocomplete="off"
               id="teamScoreInput"
               placeholder="0"
             >
@@ -1831,10 +1829,8 @@
           <label>
             <span id="finalOpponentName">Opponent</span>
             <input
-              type="number"
-              inputmode="numeric"
-              min="0"
-              max="300"
+              type="text"
+              inputmode="numeric" pattern="[0-9]*" autocomplete="off"
               id="opponentScoreInput"
               placeholder="0"
             >
@@ -1969,12 +1965,12 @@
       <div class="edit-game-grid">
         <label class="edit-field">
           <span>KHS</span>
-          <input type="number" inputmode="numeric" min="0" max="300" id="editTeamScore">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="editTeamScore">
         </label>
 
         <label class="edit-field">
           <span>Opponent</span>
-          <input type="number" inputmode="numeric" min="0" max="300" id="editOpponentScore">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="editOpponentScore">
         </label>
       </div>
 
@@ -2135,7 +2131,7 @@
 
   <script src="js/persistence.js?v=16"></script>
   <script src="js/sharing.js?v=24"></script>
-  <script src="js/app.js?v=28"></script>
+  <script src="js/app.js?v=20261204"></script>
   <script src="js/presentation.js?v=27"></script>
 
 </body>
