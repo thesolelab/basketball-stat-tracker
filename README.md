@@ -18,6 +18,7 @@ directly so browser storage and sharing behave consistently.
 - `js/sharing.js`: canvas stat cards and image sharing/downloads.
 - `js/app.js`: game state, statistics, navigation, and event handlers.
 - `js/presentation.js`: Court HUD decorations, recent plays, progress bars, and milestone feedback.
+- `js/score-keypad.js`: built-in digit keypad for final scores, independent of device keyboards.
 - `tests/frontend.test.cjs`: Chromium regression tests with a mocked backend.
 
 The Court HUD design system is documented in `AGENTS.md`. Its visual feedback

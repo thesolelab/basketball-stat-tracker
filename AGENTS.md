@@ -238,6 +238,8 @@ corner, accent left stripe):
 
 #### Modals ("End this game?", "Correct stat", "Edit Game", etc.)
 
+- Final scores use an in-app digit keypad in End Game and Edit Game. Suppress native keyboards on score fields; retain hardware-keyboard digits, Clear, backspace, and team switching.
+
 - Panel background var(--bg-elevated) with corner brackets and a 2px
   accent top line, square corners. Dim overlay (rgba black ~60%)
   with slight blur only if performance allows. The final-score row

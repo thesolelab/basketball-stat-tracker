@@ -3337,6 +3337,7 @@ const modalFocus = new WeakMap();
 const focusableSelector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex="0"]';
 
 function openModal(modal) {
+  resetScoreKeypad(modal);
   modalFocus.set(modal, document.activeElement);
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");

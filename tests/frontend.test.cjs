@@ -136,8 +136,10 @@ test('frontend save, sync, keyboard, and export regressions', async (t) => {
     });
     assert.equal(await page.locator('#points').textContent(), '2');
     await page.click('#endGameButton');
-    await page.fill('#teamScoreInput', '50');
-    await page.fill('#opponentScoreInput', '40');
+    await page.locator('#teamScoreInput').focus();
+    await page.locator('#teamScoreInput').pressSequentially('50');
+    await page.locator('#opponentScoreInput').focus();
+    await page.locator('#opponentScoreInput').pressSequentially('40');
     const failure = await page.evaluate(() => {
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
@@ -413,6 +415,56 @@ test('frontend save, sync, keyboard, and export regressions', async (t) => {
     const before = await page.evaluate(() => stats.fouls);
     await page.click('[data-action="foul"]');
     assert.equal(await page.evaluate(() => stats.fouls), before + 1);
+  });
+  await t.test('built-in score keypad supports both teams, corrections, validation, and editing', async () => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.evaluate(() => { showScreen(gameScreen); gameIsActive = true; });
+    await page.click('#endGameButton');
+    const pad = page.locator('#endGameModal .score-keypad');
+    const key = async value => pad.locator(`[data-score-key="${value}"]`).click();
+    assert.equal(await page.locator('#teamScoreInput').getAttribute('inputmode'), 'none');
+    assert.equal(await page.locator('#teamScoreInput').evaluate(input => input.readOnly), true);
+    await page.click('#confirmEndGame');
+    assert.match(await page.locator('#scoreMessage').textContent(), /Enter both final scores/);
+    await key('5'); await key('4');
+    assert.equal(await page.locator('#teamScoreInput').inputValue(), '54');
+    await key('backspace'); await key('6');
+    assert.equal(await page.locator('#teamScoreInput').inputValue(), '56');
+    await pad.locator('.score-keypad-next').click();
+    await key('4'); await key('0');
+    assert.equal(await page.locator('#opponentScoreInput').inputValue(), '40');
+    assert.equal(await page.locator('#opponentScoreInput').evaluate(input => getComputedStyle(input).outlineStyle), 'solid');
+    await key('clear'); await key('0');
+    assert.equal(await page.locator('#opponentScoreInput').inputValue(), '0');
+    for (const [width,height] of [[768,1024],[1024,768]]) {
+      await page.setViewportSize({width,height});
+      for (const digit of ['1','9','0','backspace']) {
+        await pad.locator(`[data-score-key="${digit}"]`).scrollIntoViewIfNeeded();
+        assert.equal(await pad.locator(`[data-score-key="${digit}"]`).isVisible(), true);
+      }
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      assert.equal(overflow, false);
+    }
+    await page.click('#confirmEndGame');
+    const game = await page.evaluate(() => readCompletedGames().at(-1));
+    assert.equal(game.teamScore, 56); assert.equal(game.opponentScore, 0);
+    await page.evaluate(() => { renderGameDetail(readCompletedGames().at(-1)); showScreen(gameDetailScreen); });
+    await page.click('#editGameButton');
+    await page.locator('#editTeamScore').focus();
+    const editPad = page.locator('#editGameModal .score-keypad');
+    await editPad.locator('[data-score-key="7"]').click();
+    assert.equal(await page.locator('#editTeamScore').inputValue(), '7');
+    await editPad.locator('.score-keypad-next').click();
+    await page.locator('#editOpponentScore').pressSequentially('12');
+    assert.equal(await page.locator('#editOpponentScore').inputValue(), '12');
+    await page.click('#saveEditGame');
+    assert.equal(await page.evaluate(() => selectedDetailGame.teamScore), 7);
+    assert.equal(await page.evaluate(() => selectedDetailGame.opponentScore), 12);
+    await page.click('#editGameButton');
+    await editPad.locator('[data-score-key="clear"]').click();
+    await page.click('#saveEditGame');
+    assert.equal(await page.locator('#editGameModal').getAttribute('aria-hidden'), 'false');
+    await page.click('#cancelEditGame');
   });
   assert.deepEqual(errors, []);
 });
